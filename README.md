@@ -23,14 +23,15 @@ You can install **only** the KVM overlay and keep creating pools as Primera. The
 
 ## Releases
 
-Download debs from [Releases](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases). If that page is empty, build with `make dist` ([docs/BUILD.md](docs/BUILD.md)) — GitHub Actions artifacts are not a substitute for a tagged release.
+Current packages: **[v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1)** (Apache CloudStack **4.22.1.1**).
 
-```bash
-git tag v4.22.1.1-1
-git push origin v4.22.1.1-1
-```
+| File | Install on |
+|---|---|
+| `cloudstack-alletra-mp-kvm_4.22.1.1-1_all.deb` | every KVM host (required) |
+| `cloudstack-plugin-storage-volume-alletra-mp_4.22.1.1-1_all.deb` | every management node (optional UI name) |
+| `cloud-plugin-storage-volume-alletra-mp-4.22.1.1.jar` | same as the management deb, if you copy the JAR by hand |
 
-Pin: Apache CloudStack **4.22.1.1** packages.
+To rebuild from source, see [docs/BUILD.md](docs/BUILD.md). GitHub Actions workflow artifacts expire and are not a substitute for that release.
 
 ## License
 

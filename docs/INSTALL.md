@@ -12,13 +12,9 @@ Repo: https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi
 
 ## 0. Get the packages
 
-Prefer a **GitHub Release** of this repository (JAR + both debs). Actions artifacts expire and usually need a GitHub login.
+Download **[v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1)** (JAR + both debs). Actions artifacts expire and usually need a GitHub login.
 
-```text
-https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases
-```
-
-If there is no release yet, build on a workstation (not on a management node):
+To rebuild instead of using that release, on a workstation (not on a management node):
 
 ```bash
 git clone https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi.git
@@ -68,7 +64,22 @@ If `ISCSI_TARGET_IQN` is empty, the helper **refuses to log in** (it will not `i
 
 Optional: copy `agent/multipath-scsi.properties.example` to `/etc/cloudstack/agent/multipath-scsi.properties`. Defaults already rescan iSCSI when `/sys/class/iscsi_host` exists.
 
+## Network, CHAP, and multipath
+
+| Path | Who | Port |
+|---|---|---|
+| WSAPI (`https://array/api/v1`) | **management** nodes only | 443 |
+| iSCSI portals | **KVM** hosts only | 3260 (or the portal port you use) |
+
+KVM hosts do not need WSAPI. Management nodes do not need 3260 unless they also run the agent.
+
+If the array requires **CHAP**, this overlay does not configure it. Set CHAP on the iSCSI node (`iscsiadm -m node -T TARGET_IQN -o update …`) before login. Empty CHAP on the array is the usual lab path.
+
+Stock CloudStack looks for `/dev/mapper/3<wwn>`. If `multipath.conf` has `user_friendly_names yes`, the map is `mpathX` instead. After discovery the overlay creates a symlink `/dev/mapper/3<wwn>` → that device (disable with `multimap.ensure.wwid.mapper.symlink=false`). You do not have to flip `user_friendly_names` on a live host.
+
 ## 3. KVM overlay (required)
+
+The deb overlays **only** `connectVolume.sh`, `disconnectVolume.sh`, and `multipath-common.sh`. Stock ACS `resizeVolume.sh`, `copyVolume.sh`, and `cleanStaleMaps.sh` stay in place. Proven path: deploy, attach, detach, live migrate. Volume resize / copy / stale-map cleanup on iSCSI is unproven with this package.
 
 On **each KVM host**:
 
@@ -184,12 +195,14 @@ Rolling-restart management only. Do not restart KVM agents for a script overlay.
 
 | Symptom | Check |
 |---|---|
-| No debs on the Releases page | Tag a release (`v4.22.1.1-1`) or `make dist` (docs/BUILD.md) |
+| Cannot reach the array API | 443 from **management** nodes to WSAPI, not from KVM |
+| Discovery/login fails | 3260 from **KVM** to every portal; CHAP if the array requires it |
 | Provider AlletraMP missing | JAR in `/usr/share/cloudstack-management/lib/`, management restarted on **that** node (HAProxy can hit another) |
-| Attach times out, no `/dev/mapper/3…` | `iscsiadm -m session`; overlay (`mp_scan_lun`); host object name = ACS hostname; IQN on the array host |
+| Attach times out, no `/dev/mapper/3…` | `iscsiadm -m session`; overlay (`mp_scan_lun`); host object name = ACS hostname; IQN on the array host; symlink if maps are `mpathX` |
 | Volume on the wrong pool | overlapping storage tags; missing tagged compute/disk offering |
 | Second pool rejected | duplicate `api_url` — add `&acs_pool=…` |
 | Auth fails, password has `@` | credentials in `details[]`, not in the URL userinfo |
 | TLS errors | `api_skiptlsvalidation=true` or install the array CA |
 | Scripts reverted to FC-only | `cloudstack-common` upgrade; reinstall the KVM package |
 | `ensure-iscsi-sessions.sh` does nothing / refuses login | set **both** `ISCSI_DISCOVERY_PORTALS` and `ISCSI_TARGET_IQN` |
+| Resize or copy fails | those scripts are **not** in the KVM deb; stock FC copies remain |
