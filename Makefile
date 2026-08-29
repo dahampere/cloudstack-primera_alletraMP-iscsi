@@ -1,0 +1,17 @@
+# Build AlletraMP sidecar JAR and KVM iSCSI overlay debs against ACS 4.22.1.1
+ACS_REF ?= 4.22.1.1
+ACS_DIR ?= $(CURDIR)/../cloudstack
+export ACS_REF ACS_DIR
+
+.PHONY: plugin debs dist clean
+
+plugin:
+	bash packaging/build-plugin.sh
+
+debs: plugin
+	bash packaging/build-debs.sh
+
+dist: debs
+
+clean:
+	rm -rf dist

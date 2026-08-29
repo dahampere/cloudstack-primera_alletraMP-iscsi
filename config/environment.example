@@ -1,0 +1,43 @@
+# Copy to environment.local and fill in. environment.local is gitignored.
+# Scripts source this via scripts/load-env.sh — nothing below is compiled in.
+
+# --- HPE Alletra Storage MP / Primera / 3PAR (WSAPI v1, port 443)
+# Same API as ACS Provider = Primera. Not Nimble OS (Alletra 5000/6000).
+ALLETRA_WSAPI_URL=https://REPLACE_ME/api/v1
+ALLETRA_USERNAME=
+ALLETRA_PASSWORD=
+ALLETRA_SKIP_TLS=true
+# CPG and host-set names as they exist on the array
+ALLETRA_CPG=
+ALLETRA_HOSTSET=
+
+# --- Apache CloudStack management API
+# Public VIP / load-balancer URL. Do not point scripts at individual management nodes.
+ACS_URL=https://REPLACE_ME
+ACS_API_PATH=/client/api
+ACS_VERIFY_TLS=true
+ACS_USERNAME=
+ACS_PASSWORD=
+ACS_DOMAIN=ROOT
+# Preferred: API key + secret (no session login)
+ACS_API_KEY=
+ACS_SECRET_KEY=
+
+# --- Optional: scripts/create-alletramp-pool.sh
+ACS_POOL_NAME=alletramp
+ACS_ZONE_ID=
+ACS_POD_ID=
+ACS_CLUSTER_ID=
+# Use a tag that does not collide with an existing Primera pool
+ACS_POOL_TAGS=alletramp
+ACS_POOL_CAPACITY_BYTES=1099511627776
+# If another pool already uses the same api_url string, add a dummy query:
+# ACS_POOL_URL_EXTRA=acs_pool=v2
+
+# --- iSCSI host prep (optional). Empty portals = scripts/ensure-iscsi-sessions.sh does nothing.
+# Comma-separated portal addresses, host or host:port (default port 3260).
+# ISCSI_TARGET_IQN is required to log in. Without it the helper refuses (it will not
+# log in to every discovered node on the host).
+ISCSI_DISCOVERY_PORTALS=
+ISCSI_TARGET_IQN=
+ISCSI_NODE_STARTUP=automatic

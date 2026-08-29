@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  plugin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Clone Apache CloudStack 4.22.1.1
+        run: |
+          git clone --branch 4.22.1.1 --depth 1 https://github.com/apache/cloudstack.git "$GITHUB_WORKSPACE/../cloudstack"
+
+      - name: Build plugin JAR
+        env:
+          ACS_DIR: ${{ github.workspace }}/../cloudstack
+        run: bash packaging/build-plugin.sh
+
+      - name: Build Debian packages
+        run: bash packaging/build-debs.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alletra-mp-4.22.1.1
+          path: |
+            dist/*.jar
+            dist/*.deb
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.jar
+            dist/*.deb
+          generate_release_notes: true

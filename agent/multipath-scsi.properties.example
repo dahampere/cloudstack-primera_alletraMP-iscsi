@@ -1,0 +1,19 @@
+# Optional overrides. Copy to /etc/cloudstack/agent/multipath-scsi.properties
+# or set the same keys in agent.properties.
+# Environment: MULTIMAP_RESCAN_ISCSI, MULTIMAP_DISK_WAIT_SECS, ...
+#
+# Do not put target IQNs, portal IPs, hostnames, or host-set names here.
+# Those come from the array / CloudStack storage-pool URL at runtime.
+
+# auto | true | false — auto uses /sys/class/iscsi_host if present
+#multimap.rescan.iscsi=auto
+#multimap.rescan.fc=auto
+
+#multimap.disk.wait.secs=240
+#multimap.reconfigure.after.scan=true
+#multimap.multipathd.restart.if.dead=true
+#multimap.disconnect.settle.secs=10
+
+# Stock FiberChannelAdapter looks for /dev/mapper/<naa-wwid>. When
+# user_friendly_names is yes, create that symlink after discovery.
+#multimap.ensure.wwid.mapper.symlink=true
