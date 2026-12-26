@@ -12,7 +12,7 @@ Companion backup plugin: [cloudstack-primera_alletraMP-backup](https://github.co
 
 ## Download the debs
 
-Prebuilt packages on `main`:
+Prebuilt packages on GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0) and on `main`:
 
 | File | Direct download |
 |---|---|

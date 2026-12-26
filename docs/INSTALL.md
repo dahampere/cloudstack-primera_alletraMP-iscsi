@@ -26,7 +26,7 @@ curl -fL -o cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb \
 
 Copy each deb onto the host that will install it. `apt-get install ./file.deb` needs the file present on that machine. Step-by-step deb install is also on the [README](../README.md).
 
-The current GitHub Release is still [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1). Package revision on `main` is `4.22.2.0` (not `4.22.2.0-1`). If a host already has an older iSCSI deb, install the current deb over it.
+Download the 4.22.2.0 packages from GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0), or from `dist/` on `main`. Package revision is `4.22.2.0` (not `4.22.2.0-1`). If a host already has an older iSCSI deb, install the current deb over it. CloudStack **4.22.1.1** packages remain on tag [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1).
 
 To rebuild on a workstation (not on a management node):
 
