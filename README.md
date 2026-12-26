@@ -8,7 +8,7 @@ A sidecar JAR registers the same Primera adapter as **AlletraMP** so Add Primary
 
 **Install:** [docs/INSTALL.md](docs/INSTALL.md) · **Build:** [docs/BUILD.md](docs/BUILD.md)
 
-Companion backup plugin: [cloudstack-primera_alletraMP-backup](https://github.com/dahampere/cloudstack-primera_alletraMP-backup)
+Companion backup plugin: [cloudstack-primera_alletraMP-backup](https://github.com/dahampere/cloudstack-primera_alletraMP-backup). After this iSCSI overlay is in place, backup install is one management deb from that repo (`cloudstack-plugin-backup-alletra`). Follow that repo’s INSTALL; do not look for backup steps here.
 
 ## What you get
 
