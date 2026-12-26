@@ -6,7 +6,7 @@ if [[ $(id -u) -ne 0 ]]; then
     exit 1
 fi
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-ACS_REF="${ACS_REF:-4.22.1.1}"
+ACS_REF="${ACS_REF:-4.22.2.0}"
 JAR="${1:-}"
 if [[ -z "$JAR" ]]; then
     JAR="$ROOT/dist/cloud-plugin-storage-volume-alletra-mp-${ACS_REF}.jar"

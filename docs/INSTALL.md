@@ -1,6 +1,6 @@
 # Install the iSCSI overlay (and optional AlletraMP provider)
 
-**Pin:** Apache CloudStack **4.22.1.1** packages (not “any 4.22”). **Debian/Ubuntu** KVM and management nodes (the artifacts are `.deb` + `dpkg-divert`). There is no RPM.
+**Pin:** Apache CloudStack **4.22.2.0** packages (not “any 4.22”). **Debian/Ubuntu** KVM and management nodes (the artifacts are `.deb` + `dpkg-divert`). There is no RPM. CloudStack **4.22.1.1** remains on tag `v4.22.1.1-1`.
 
 HPE Primera / 3PAR / Alletra Storage MP / Alletra 9000 over **iSCSI**. This is **not** ACS Protocol = iSCSI (shared LUN). It is **Provider = Primera** or **AlletraMP** (one array VV per CloudStack volume, path `type=FIBERWWN; address=<WWN>`). It is **not** Nimble Alletra 5k/6k.
 
@@ -12,14 +12,14 @@ Repo: https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi
 
 ## 0. Get the packages
 
-Download **[v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1)** (JAR + both debs). Actions artifacts expire and usually need a GitHub login.
+Download **[v4.22.2.0-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0-1)** (JAR + both debs) once that release is published. Until then, rebuild with `make dist`. Actions artifacts expire and usually need a GitHub login.
 
 To rebuild instead of using that release, on a workstation (not on a management node):
 
 ```bash
 git clone https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi.git
 cd cloudstack-primera_alletraMP-iscsi
-# sibling ACS 4.22.1.1 + JDK 11 — see docs/BUILD.md
+# sibling ACS 4.22.2.0 + JDK 11 — see docs/BUILD.md
 make dist
 # dist/*.deb and dist/*.jar
 ```
@@ -84,7 +84,7 @@ The deb overlays **only** `connectVolume.sh`, `disconnectVolume.sh`, and `multip
 On **each KVM host**:
 
 ```bash
-sudo apt-get install ./cloudstack-alletra-mp-kvm_4.22.1.1-1_all.deb
+sudo apt-get install ./cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
 grep -c mp_scan_lun /usr/share/cloudstack-common/scripts/storage/multipath/connectVolume.sh
 # expect 1
 ```
@@ -104,7 +104,7 @@ Skip this section if you will add pools as **Provider = Primera**.
 On **each management node**, one at a time (HAProxy VIP stays up):
 
 ```bash
-sudo apt-get install ./cloudstack-plugin-storage-volume-alletra-mp_4.22.1.1-1_all.deb
+sudo apt-get install ./cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0-1_all.deb
 sudo systemctl restart cloudstack-management
 # wait until this node is healthy on the VIP, then the next node
 ```
@@ -112,7 +112,7 @@ sudo systemctl restart cloudstack-management
 From git:
 
 ```bash
-sudo bash scripts/install-ms.sh dist/cloud-plugin-storage-volume-alletra-mp-4.22.1.1.jar
+sudo bash scripts/install-ms.sh dist/cloud-plugin-storage-volume-alletra-mp-4.22.2.0.jar
 sudo systemctl restart cloudstack-management
 ```
 

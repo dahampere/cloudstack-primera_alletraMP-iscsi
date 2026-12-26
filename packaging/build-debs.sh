@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VER=$(tr -d ' \n' < "$ROOT/VERSION")
-ACS_REF="${ACS_REF:-4.22.1.1}"
+ACS_REF="${ACS_REF:-4.22.2.0}"
 JAR="$ROOT/dist/cloud-plugin-storage-volume-alletra-mp-${ACS_REF}.jar"
 if [[ ! -f "$JAR" ]]; then
     echo "missing $JAR — run packaging/build-plugin.sh first" >&2

@@ -20,9 +20,9 @@ jobs:
           distribution: temurin
           java-version: "11"
 
-      - name: Clone Apache CloudStack 4.22.1.1
+      - name: Clone Apache CloudStack 4.22.2.0
         run: |
-          git clone --branch 4.22.1.1 --depth 1 https://github.com/apache/cloudstack.git "$GITHUB_WORKSPACE/../cloudstack"
+          git clone --branch 4.22.2.0 --depth 1 https://github.com/apache/cloudstack.git "$GITHUB_WORKSPACE/../cloudstack"
 
       - name: Build plugin JAR
         env:
@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: alletra-mp-4.22.1.1
+          name: alletra-mp-4.22.2.0
           path: |
             dist/*.jar
             dist/*.deb

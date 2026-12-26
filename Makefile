@@ -1,5 +1,5 @@
-# Build AlletraMP sidecar JAR and KVM iSCSI overlay debs against ACS 4.22.1.1
-ACS_REF ?= 4.22.1.1
+# Build AlletraMP sidecar JAR and KVM iSCSI overlay debs against ACS 4.22.2.0
+ACS_REF ?= 4.22.2.0
 ACS_DIR ?= $(CURDIR)/../cloudstack
 export ACS_REF ACS_DIR
 

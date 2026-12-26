@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build cloud-plugin-storage-volume-alletra-mp against Apache CloudStack 4.22.1.1.
+# Build cloud-plugin-storage-volume-alletra-mp against Apache CloudStack.
 # Does not modify a running cluster.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-ACS_REF="${ACS_REF:-4.22.1.1}"
+ACS_REF="${ACS_REF:-4.22.2.0}"
 ACS_DIR="${ACS_DIR:-$ROOT/../cloudstack}"
 if [[ -z "${JAVA_HOME:-}" || ! -x "${JAVA_HOME}/bin/java" ]]; then
     if [[ -x /usr/lib/jvm/java-11-openjdk-amd64/bin/java ]]; then
