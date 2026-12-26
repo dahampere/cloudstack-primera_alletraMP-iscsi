@@ -7,11 +7,12 @@ config/*.local
 *.pem
 *.key
 
-# Build
+# Build. Packaged operator artifacts in dist/ are committed.
 target/
-dist/
+dist/stage/
 *.class
 *.jar
+!dist/*.jar
 *.war
 
 # IDE

@@ -15,10 +15,10 @@ make dist
 make dist ACS_DIR=/path/to/cloudstack
 ```
 
-`VERSION` is the Debian package revision (`4.22.2.0-1`). `ACS_REF` is the CloudStack tag (`4.22.2.0`).
+`VERSION` and `ACS_REF` are both `4.22.2.0` for this pin.
 
 `packaging/build-plugin.sh` copies `plugin/alletra-mp` into that ACS tree, inserts the Maven module, and packages. It does not change a running cluster.
 
 GitHub Actions (`.github/workflows/release.yml`) does the same on `main` and `v*` tags and attaches artifacts to the GitHub Release.
 
-Operators should consume a [GitHub Release](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases), not a compile on a management node. Maintainers: `git tag v4.22.2.0-1 && git push origin v4.22.2.0-1` attaches the debs.
+Operators should download the prebuilt debs from [`dist/`](../dist/) on `main` (README), not compile on a management node. After `make dist`, commit the updated `dist/*.deb` and `dist/*.jar`. A tagged GitHub Release may also attach those files.

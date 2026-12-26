@@ -12,9 +12,23 @@ Repo: https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi
 
 ## 0. Get the packages
 
-Download **[v4.22.2.0-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0-1)** (JAR + both debs) once that release is published. Until then, rebuild with `make dist`. Actions artifacts expire and usually need a GitHub login.
+Download the prebuilt debs from `main`:
 
-To rebuild instead of using that release, on a workstation (not on a management node):
+- [cloudstack-alletra-mp-kvm_4.22.2.0_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0_all.deb) (every KVM host)
+- [cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb) (optional management UI name)
+
+```bash
+curl -fL -o cloudstack-alletra-mp-kvm_4.22.2.0_all.deb \
+  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0_all.deb
+curl -fL -o cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb \
+  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
+```
+
+Copy each deb onto the host that will install it. `apt-get install ./file.deb` needs the file present on that machine. Step-by-step deb install is also on the [README](../README.md).
+
+The current GitHub Release is still [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1). Package revision on `main` is `4.22.2.0` (not `4.22.2.0-1`). If a host already has an older iSCSI deb, install the current deb over it.
+
+To rebuild on a workstation (not on a management node):
 
 ```bash
 git clone https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi.git
@@ -23,8 +37,6 @@ cd cloudstack-primera_alletraMP-iscsi
 make dist
 # dist/*.deb and dist/*.jar
 ```
-
-Copy the debs onto the cluster hosts. `apt-get install ./file.deb` needs the file present on that machine.
 
 ## 1. Array
 
@@ -84,7 +96,7 @@ The deb overlays **only** `connectVolume.sh`, `disconnectVolume.sh`, and `multip
 On **each KVM host**:
 
 ```bash
-sudo apt-get install ./cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
+sudo apt-get install ./cloudstack-alletra-mp-kvm_4.22.2.0_all.deb
 grep -c mp_scan_lun /usr/share/cloudstack-common/scripts/storage/multipath/connectVolume.sh
 # expect 1
 ```
@@ -104,7 +116,7 @@ Skip this section if you will add pools as **Provider = Primera**.
 On **each management node**, one at a time (HAProxy VIP stays up):
 
 ```bash
-sudo apt-get install ./cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0-1_all.deb
+sudo apt-get install ./cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
 sudo systemctl restart cloudstack-management
 # wait until this node is healthy on the VIP, then the next node
 ```
@@ -123,7 +135,7 @@ Root-admin API keys in `config/environment.local` (copy from `config/environment
 # must include AlletraMP and Primera
 ```
 
-After `cloudstack-management` upgrades, reinstall the package if the JAR was removed.
+After `cloudstack-management` upgrades, reinstall the package if the JAR was removed. The management deb moves any older `cloud-plugin-storage-volume-alletra-mp-*.jar` out of `lib/` so only the current AlletraMP JAR stays on the classpath.
 
 ## 5. Zone, pod, cluster IDs
 

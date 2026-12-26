@@ -41,9 +41,24 @@ Description: CloudStack $ACS_REF primary storage provider AlletraMP
  HPE Alletra Storage MP / Primera WSAPI adapter (not Nimble Alletra 5k/6k).
  Install on every management node, then rolling-restart cloudstack-management.
 EOF
-cat > "$MS/DEBIAN/postinst" <<'EOF'
+cat > "$MS/DEBIAN/postinst" <<EOF
 #!/bin/sh
 set -e
+LIB=/usr/share/cloudstack-management/lib
+KEEP=cloud-plugin-storage-volume-alletra-mp-${ACS_REF}.jar
+# ACS loads every *.jar in LIB. Drop superseded AlletraMP JARs left by an older
+# package revision or a manual copy.
+if [ -d "\$LIB" ]; then
+    for old in "\$LIB"/cloud-plugin-storage-volume-alletra-mp-*.jar; do
+        [ -e "\$old" ] || continue
+        base=\$(basename "\$old")
+        [ "\$base" = "\$KEEP" ] && continue
+        bakdir=/var/backups/cloudstack-plugin-storage-volume-alletra-mp
+        mkdir -p "\$bakdir"
+        mv "\$old" "\$bakdir/\${base}.superseded.\$(date +%Y%m%d%H%M%S)"
+        echo "moved superseded \$old out of \$LIB"
+    done
+fi
 echo "cloudstack-plugin-storage-volume-alletra-mp: rolling-restart cloudstack-management on each node (do not restart all at once)."
 exit 0
 EOF
