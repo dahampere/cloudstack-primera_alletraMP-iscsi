@@ -1,0 +1,16 @@
+name    failback  queueing paths dm-st  write_prot
+mpathd  immediate 5 chk    4     active rw        
+mpathal immediate 5 chk    4     active rw        
+mpathbi immediate off      0     active rw        
+mpathao immediate 5 chk    4     active rw        
+mpathbq immediate 5 chk    4     active rw        
+mpathaa immediate off      0     active rw        
+mpathay immediate 5 chk    4     active rw        
+mpathbe immediate 5 chk    4     active rw        
+mpathbd immediate 5 chk    4     active rw        
+mpathz  immediate 5 chk    4     active rw        
+mpathaz immediate 5 chk    4     active rw        
+mpathbf immediate 5 chk    4     active rw        
+mpathbg immediate 5 chk    4     active rw        
+mpathj  immediate 5 chk    4     active rw        
+mpathbh immediate 5 chk    4     active rw        

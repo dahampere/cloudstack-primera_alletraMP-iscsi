@@ -23,7 +23,10 @@ import java.net.URL;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.net.ssl.HostnameVerifier;
@@ -76,6 +79,7 @@ public class PrimeraAdapter implements ProviderAdapter {
     private static final long CONNECT_TIMEOUT_MS_DEFAULT = 60 * 1000;
     private static final long TASK_WAIT_TIMEOUT_MS_DEFAULT = 10 * 60 * 1000;
     public static final long BYTES_IN_MiB = 1048576;
+    static final int VLUN_TYPE_HOST_SET = 5;
 
     static final ObjectMapper mapper = new ObjectMapper();
     public String cpg = null;
@@ -234,21 +238,23 @@ public class PrimeraAdapter implements ProviderAdapter {
             throw new RuntimeException("Unable to find host " + hostname + " on storage provider");
         }
 
-        // check if we already have a vlun for requested host
-        Integer vlun = hasVlun(hostname, hostname);
-        if (vlun == null) {
-        request.setHostname(host.getName());
-        request.setVolumeName(dataIn.getExternalName());
-        request.setAutoLun(true);
-        // auto-lun returned here: Location: /api/v1/vluns/test_vv02,252,mysystem,2:2:4
-        String location = POST("/vluns", request, new TypeReference<String>() {});
-        if (location == null) {
-            throw new RuntimeException("Attach volume failed with empty location response to vlun add command on storage provider");
-        }
-        String[] toks = location.split(",");
-        if (toks.length <2) {
-            throw new RuntimeException("Attach volume failed with invalid location response to vlun add command on storage provider.  Provided location: " + location);
-        }
+        // Reuse an existing per-host vlun for this volume on the requested host.
+        Integer vlun = hasVlun(dataIn.getExternalName(), hostname);
+        if (vlun != null) {
+            logger.info("Reusing existing VLUN {} of volume {} on host {}", vlun, dataIn.getExternalName(), hostname);
+        } else {
+            request.setHostname(host.getName());
+            request.setVolumeName(dataIn.getExternalName());
+            request.setAutoLun(true);
+            // auto-lun returned here: Location: /api/v1/vluns/test_vv02,252,mysystem,2:2:4
+            String location = POST("/vluns", request, new TypeReference<String>() {});
+            if (location == null) {
+                throw new RuntimeException("Attach volume failed with empty location response to vlun add command on storage provider");
+            }
+            String[] toks = location.split(",");
+            if (toks.length < 2) {
+                throw new RuntimeException("Attach volume failed with invalid location response to vlun add command on storage provider.  Provided location: " + location);
+            }
             try {
                 vlun = Integer.parseInt(toks[1]);
             } catch (NumberFormatException e) {
@@ -269,39 +275,76 @@ public class PrimeraAdapter implements ProviderAdapter {
 
     @Override
     public void detach(ProviderAdapterContext context, ProviderAdapterDataObject request, String hostname) {
-        // we expect to only be attaching one hostset to the vluns, so on detach we'll
-        // remove ALL vluns we find.
         assert request.getExternalName() != null : "External name not provided internally on volume detach";
+        String volumeName = request.getExternalName();
 
-        PrimeraVlunList list = getVluns(request.getExternalName());
-        if (list != null && list.getMembers().size() > 0) {
-            list.getMembers().forEach(vlun -> {
-                // remove any hostset from old code if configured
-                if (hostset != null && vlun.getHostname() != null && vlun.getHostname().equals("set:" + hostset)) {
-                    removeVlun(request.getExternalName(), vlun.getLun(), vlun.getHostname());
+        // WSAPI lists the template and every active path of one export; remove each once.
+        Map<String, PrimeraVlun> toRemove = new LinkedHashMap<String, PrimeraVlun>();
+        for (PrimeraVlun vlun : listVluns(volumeName)) {
+            boolean remove;
+            if (hostname != null) {
+                // A shared host-set export may still serve another host (e.g. a migration target),
+                // so a host-scoped detach only removes this host's own export.
+                remove = isHostVlun(vlun, hostname);
+                if (isConfiguredHostsetVlun(vlun)) {
+                    logger.info("Keeping shared host-set VLUN {} of volume {} while detaching host {}",
+                            vlun.getHostname(), volumeName, hostname);
                 }
-
-                if (hostname != null) {
-                    if (vlun.getHostname().equals(hostname) || vlun.getHostname().equals(hostname.split("\\.")[0])) {
-                        removeVlun(request.getExternalName(), vlun.getLun(), vlun.getHostname());
-                    }
-                }
-            });
+            } else {
+                // Volume deletion: drop the legacy host-set export.
+                remove = isConfiguredHostsetVlun(vlun);
+            }
+            if (remove) {
+                toRemove.put(vlun.getLun() + "," + vlun.getHostname(), vlun);
+            }
+        }
+        for (PrimeraVlun vlun : toRemove.values()) {
+            removeVlun(volumeName, vlun.getLun(), vlun.getHostname());
         }
     }
 
     private Integer hasVlun(String externalName, String hostname) {
-        PrimeraVlunList list = getVluns(externalName);
-        if (list != null && list.getMembers().size() > 0) {
-            for (PrimeraVlun vlun: list.getMembers()) {
-                if (hostname != null) {
-                    if (vlun.getHostname().equals(hostname) || vlun.getHostname().equals(hostname.split("\\.")[0])) {
-                        return vlun.getLun();
-                    }
-                }
+        if (hostname == null) {
+            return null;
+        }
+        for (PrimeraVlun vlun : listVluns(externalName)) {
+            if (isHostVlun(vlun, hostname)) {
+                return vlun.getLun();
             }
         }
         return null;
+    }
+
+    private List<PrimeraVlun> listVluns(String volumeName) {
+        List<PrimeraVlun> result = new ArrayList<PrimeraVlun>();
+        PrimeraVlunList list = getVluns(volumeName);
+        if (list == null || list.getMembers() == null) {
+            return result;
+        }
+        for (PrimeraVlun vlun : list.getMembers()) {
+            if (vlun == null || vlun.getHostname() == null) {
+                continue;
+            }
+            // Never act on another volume's export, including VV-set exports.
+            if (vlun.getVolumeName() != null && !vlun.getVolumeName().equals(volumeName)) {
+                continue;
+            }
+            result.add(vlun);
+        }
+        return result;
+    }
+
+    private boolean isConfiguredHostsetVlun(PrimeraVlun vlun) {
+        return hostset != null && ("set:" + hostset).equals(vlun.getHostname());
+    }
+
+    /** True for a per-host export to {@code hostname}; excludes exports inherited from a host set. */
+    private static boolean isHostVlun(PrimeraVlun vlun, String hostname) {
+        String vlunHost = vlun.getHostname();
+        if (vlun.getType() == VLUN_TYPE_HOST_SET || vlunHost.startsWith("set:")) {
+            return false;
+        }
+        return vlunHost.equals(hostname) || vlunHost.equals(hostname.split("\\.")[0]);
     }
 
     public void removeVlun(String name, Integer lunid, String hostString) {

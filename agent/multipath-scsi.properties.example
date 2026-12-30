@@ -9,11 +9,23 @@
 #multimap.rescan.iscsi=auto
 #multimap.rescan.fc=auto
 
+# In agent.properties this is the overall wait. Each script attempt discovers
+# for at most 12s, and the agent retries.
 #multimap.disk.wait.secs=240
 #multimap.reconfigure.after.scan=true
 #multimap.multipathd.restart.if.dead=true
 #multimap.disconnect.settle.secs=10
+# (Stale-map cleanup ignores the settle delay.)
 
 # Stock FiberChannelAdapter looks for /dev/mapper/<naa-wwid>. When
 # user_friendly_names is yes, create that symlink after discovery.
 #multimap.ensure.wwid.mapper.symlink=true
+
+# --- Read by cloudstack-agent from agent.properties ONLY ---
+# These keys have no effect in multipath-scsi.properties. Put them in
+# /etc/cloudstack/agent/agent.properties and restart cloudstack-agent.
+# Recommended cleanup timeout (ACS default is 4):
+#multimap.cleanup.timeout.secs=30
+# Stopgap before upgrading to the overlay with cleanStaleMaps.sh. Remove it
+# (or set true) once the new overlay is installed:
+#multimap.cleanup.enabled=false
