@@ -4,7 +4,7 @@
 
 HPE Primera / 3PAR / Alletra Storage MP / Alletra 9000 over **iSCSI**. This is **not** ACS Protocol = iSCSI (shared LUN). It is **Provider = Primera** or **AlletraMP** (one array VV per CloudStack volume, path `type=FIBERWWN; address=<WWN>`). It is **not** Nimble Alletra 5k/6k.
 
-The KVM overlay is required. The management JAR only changes the provider **name** in the UI.
+The KVM overlay is required. The management JAR adds the **AlletraMP** provider name, and its adapter includes two VLUN fixes that the stock ACS Primera adapter lacks: attach reuses an existing per-host VLUN, and detaching one host leaves other hosts' VLUNs and legacy `set:<hostset>` VLUNs in place (the host-set VLUN is removed when the volume is deleted). These fixes apply only to pools using **Provider = AlletraMP**.
 
 Do **not** rewrite `cloudstack-*.jar`. The provider is a sidecar next to Linstor/Storpool.
 
@@ -14,19 +14,19 @@ Repo: https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi
 
 Download the prebuilt debs from `main`:
 
-- [cloudstack-alletra-mp-kvm_4.22.2.0_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0_all.deb) (every KVM host)
+- [cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb) (every KVM host)
 - [cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb) (optional management UI name)
 
 ```bash
-curl -fL -o cloudstack-alletra-mp-kvm_4.22.2.0_all.deb \
-  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0_all.deb
+curl -fL -o cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb \
+  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
 curl -fL -o cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb \
   https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
 ```
 
 Copy each deb onto the host that will install it. `apt-get install ./file.deb` needs the file present on that machine. Step-by-step deb install is also on the [README](../README.md).
 
-Download the 4.22.2.0 packages from GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0), or from `dist/` on `main`. Package revision is `4.22.2.0` (not `4.22.2.0-1`). If a host already has an older iSCSI deb, install the current deb over it. CloudStack **4.22.1.1** packages remain on tag [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1).
+Take the packages from `dist/` on `main`. The KVM deb is `4.22.2.0-1` and the management deb is `4.22.2.0`. GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0) has the older KVM build. If a host already has an older iSCSI deb, install the current deb over it. CloudStack **4.22.1.1** packages remain on tag [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1).
 
 To rebuild on a workstation (not on a management node):
 
@@ -91,15 +91,18 @@ Stock CloudStack looks for `/dev/mapper/3<wwn>`. If `multipath.conf` has `user_f
 
 ## 3. KVM overlay (required)
 
-The deb overlays **only** `connectVolume.sh`, `disconnectVolume.sh`, and `multipath-common.sh`. Stock ACS `resizeVolume.sh`, `copyVolume.sh`, and `cleanStaleMaps.sh` stay in place. Proven path: deploy, attach, detach, live migrate. Volume resize / copy / stale-map cleanup on iSCSI is unproven with this package.
+The deb overlays **only** `connectVolume.sh`, `disconnectVolume.sh`, `cleanStaleMaps.sh`, and `multipath-common.sh`. Stock ACS `resizeVolume.sh` and `copyVolume.sh` stay in place. Proven path: deploy, attach, detach, live migrate. Volume resize / copy on iSCSI is unproven with this package.
 
 On **each KVM host**:
 
 ```bash
-sudo apt-get install ./cloudstack-alletra-mp-kvm_4.22.2.0_all.deb
+sudo apt-get install ./cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
 grep -c mp_scan_lun /usr/share/cloudstack-common/scripts/storage/multipath/connectVolume.sh
-# expect 1
+grep -c mp_stale_candidates /usr/share/cloudstack-common/scripts/storage/multipath/cleanStaleMaps.sh
+# expect 1 from each
 ```
+
+The original v4.22.2.0 GitHub Release assets predate the `cleanStaleMaps.sh` overlay, so take the debs from `main`. To go back to the original `4.22.2.0` KVM build, run `sudo dpkg -r cloudstack-alletra-mp-kvm` before installing it. A direct downgrade leaves out `cleanStaleMaps.sh`.
 
 No `cloudstack-agent` restart. The package uses `dpkg-divert` so `cloudstack-common` upgrades do not silently restore the FC-only scripts. After a `cloudstack-common` upgrade, reinstall this package if the divert was lost.
 
@@ -108,6 +111,36 @@ From git instead of a deb (after `make dist` or with the tree checked out on the
 ```bash
 sudo bash scripts/install-kvm.sh
 ```
+
+### Stale-map cleanup
+
+`cloudstack-agent` runs `cleanStaleMaps.sh` every 60 seconds. The overlay version removes a map only when all of these hold:
+
+- its WWID starts with `360002ac` (3PAR/Primera/Alletra), whatever its friendly name;
+- it has no active paths and its `no_path_retry` countdown has finished;
+- nothing has it or its partitions open, and no other device such as LVM is stacked on it. A map held by a running guest is always kept. Idle partition mappings created by kpartx (`mpathX-partN`) are removed with the map.
+
+Existing unused stale maps are removed starting with the next run after install. Inspect them first if you want to keep them for diagnosis. The cleanup only tidies host state; it cannot restore a VLUN the array no longer exports.
+
+`connectVolume.sh` and `disconnectVolume.sh` accept only a 32-hex WWN or that WWN prefixed with `3`. Neither deletes SCSI paths underneath a map that still exists.
+
+A map can outlive its export, because CloudStack does not always disconnect disks when a VM stops. If `connectVolume.sh` finds an unused `360002ac` map for that volume, it checks the path count and asks the paths directly for their identity with `scsi_id`. When no path answers, or one answers as a different volume, it removes the map and its old paths, even during a `no_path_retry` countdown, and discovers the volume again. This is logged as `replacing unused stale map`. A working map on a different LUN than CloudStack passed is kept with a warning.
+
+Before discovery, connect also clears other `360002ac` volumes' unused dead maps and orphan paths from the assigned LUN. It skips this when no map on the host has active paths.
+
+If an unused map still has no active path after about 5 seconds, connect removes it and the attempt fails. Each attempt takes about 20 seconds and `cloudstack-agent` retries up to 10 times. If such a map cannot be removed, connect drops its `/dev/mapper/3<wwn>` symlink. A map held by a running guest is left in place.
+
+**Stopgap until this overlay is installed.** If the journal shows `CS_SCSI_VOL_REMOVE: ab has no active map` (or another short fragment) every minute, the stock cleaner is misreading friendly names. Set `multimap.cleanup.enabled=false` in `/etc/cloudstack/agent/agent.properties` and restart `cloudstack-agent`.
+
+**Keep cleanup enabled with this overlay.** After upgrading, remove `multimap.cleanup.enabled=false` or set it to `true`, then restart `cloudstack-agent`. Connect clears leftovers only for the volume and LUN being attached, so cleanup tidies the rest.
+
+**Recommended timeout.** ACS kills the cleanup after 4 seconds. The overlay stops starting new removals at half that limit and continues on the next run. To allow more per run, add this to `/etc/cloudstack/agent/agent.properties` (`multipath-scsi.properties` is not read by the agent for this key):
+
+```
+multimap.cleanup.timeout.secs=30
+```
+
+This needs a `cloudstack-agent` restart. Do it outside a backup window.
 
 ## 4. Management JAR (optional — UI name AlletraMP)
 
@@ -217,4 +250,6 @@ Rolling-restart management only. Do not restart KVM agents for a script overlay.
 | TLS errors | `api_skiptlsvalidation=true` or install the array CA |
 | Scripts reverted to FC-only | `cloudstack-common` upgrade; reinstall the KVM package |
 | `ensure-iscsi-sessions.sh` does nothing / refuses login | set **both** `ISCSI_DISCOVERY_PORTALS` and `ISCSI_TARGET_IQN` |
+| `CS_SCSI_VOL_REMOVE: <short fragment> has no active map` every minute, or `refusing invalid WWID` | stock `cleanStaleMaps.sh` is active; check `mp_stale_candidates` and reinstall the KVM package |
+| A zero-path map stays on the host | it or a partition is probably still open: `sudo dmsetup info -c -o name,open`; match its WWID to a VM and to `showvlun` on the array |
 | Resize or copy fails | those scripts are **not** in the KVM deb; stock FC copies remain |

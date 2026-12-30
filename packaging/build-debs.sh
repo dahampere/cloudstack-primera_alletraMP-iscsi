@@ -3,6 +3,8 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VER=$(tr -d ' \n' < "$ROOT/VERSION")
+# Bump for script-only fixes so apt upgrades hosts that already have $VER.
+KVM_VER="${VER}-1"
 ACS_REF="${ACS_REF:-4.22.2.0}"
 JAR="$ROOT/dist/cloud-plugin-storage-volume-alletra-mp-${ACS_REF}.jar"
 if [[ ! -f "$JAR" ]]; then
@@ -69,13 +71,13 @@ _dpkg_deb "$MS" "$ROOT/dist/cloudstack-plugin-storage-volume-alletra-mp_${VER}_a
 KVM="$STAGE/kvm"
 MP_DST=usr/share/cloudstack-common/scripts/storage/multipath
 mkdir -p "$KVM/$MP_DST" "$KVM/DEBIAN"
-for f in connectVolume.sh disconnectVolume.sh multipath-common.sh; do
+for f in connectVolume.sh disconnectVolume.sh cleanStaleMaps.sh multipath-common.sh; do
     cp -a "$ROOT/agent/scripts/$f" "$KVM/$MP_DST/"
     chmod 0755 "$KVM/$MP_DST/$f"
 done
 cat > "$KVM/DEBIAN/control" <<EOF
 Package: cloudstack-alletra-mp-kvm
-Version: $VER
+Version: $KVM_VER
 Section: admin
 Priority: optional
 Architecture: all
@@ -90,7 +92,7 @@ cat > "$KVM/DEBIAN/preinst" <<'EOF'
 #!/bin/sh
 set -e
 MP=/usr/share/cloudstack-common/scripts/storage/multipath
-for f in connectVolume.sh disconnectVolume.sh; do
+for f in connectVolume.sh disconnectVolume.sh cleanStaleMaps.sh; do
     if [ -e "$MP/$f" ] && [ ! -e "$MP/$f.stock" ]; then
         dpkg-divert --package cloudstack-alletra-mp-kvm --add --rename \
             --divert "$MP/$f.stock" "$MP/$f" || true
@@ -103,13 +105,13 @@ cat > "$KVM/DEBIAN/postrm" <<'EOF'
 set -e
 MP=/usr/share/cloudstack-common/scripts/storage/multipath
 if [ "$1" = remove ] || [ "$1" = purge ]; then
-    for f in connectVolume.sh disconnectVolume.sh; do
+    for f in connectVolume.sh disconnectVolume.sh cleanStaleMaps.sh; do
         dpkg-divert --package cloudstack-alletra-mp-kvm --remove --rename "$MP/$f" || true
     done
 fi
 exit 0
 EOF
 chmod 0755 "$KVM/DEBIAN/preinst" "$KVM/DEBIAN/postrm"
-_dpkg_deb "$KVM" "$ROOT/dist/cloudstack-alletra-mp-kvm_${VER}_all.deb"
+_dpkg_deb "$KVM" "$ROOT/dist/cloudstack-alletra-mp-kvm_${KVM_VER}_all.deb"
 
 ls -l "$ROOT/dist"/*.deb "$JAR"

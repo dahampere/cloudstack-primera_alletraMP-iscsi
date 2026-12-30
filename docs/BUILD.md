@@ -15,9 +15,17 @@ make dist
 make dist ACS_DIR=/path/to/cloudstack
 ```
 
-`VERSION` and `ACS_REF` are both `4.22.2.0` for this pin.
+`VERSION` and `ACS_REF` are both `4.22.2.0` for this pin. The KVM deb adds a revision (`KVM_VER` in `packaging/build-debs.sh`), currently `4.22.2.0-1`.
 
 `packaging/build-plugin.sh` copies `plugin/alletra-mp` into that ACS tree, inserts the Maven module, and packages. It does not change a running cluster.
+
+Tests:
+
+```bash
+make test   # KVM overlay scripts; no root or ACS tree needed
+# after building the plugin:
+(cd ../cloudstack && mvn -pl plugins/storage/volume/alletra-mp test)
+```
 
 GitHub Actions (`.github/workflows/release.yml`) does the same on `main` and `v*` tags and attaches artifacts to the GitHub Release.
 

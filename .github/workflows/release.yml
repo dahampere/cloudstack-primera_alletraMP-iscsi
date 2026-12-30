@@ -15,6 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test KVM overlay scripts
+        run: bash test/test-multipath.sh
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,6 +31,9 @@ jobs:
         env:
           ACS_DIR: ${{ github.workspace }}/../cloudstack
         run: bash packaging/build-plugin.sh
+
+      - name: Test plugin
+        run: cd "$GITHUB_WORKSPACE/../cloudstack" && mvn -B -pl plugins/storage/volume/alletra-mp test
 
       - name: Build Debian packages
         run: bash packaging/build-debs.sh
@@ -46,4 +52,5 @@ jobs:
           files: |
             dist/*.jar
             dist/*.deb
+          body_path: docs/RELEASE-NOTES.md
           generate_release_notes: true

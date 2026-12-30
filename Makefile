@@ -3,7 +3,10 @@ ACS_REF ?= 4.22.2.0
 ACS_DIR ?= $(CURDIR)/../cloudstack
 export ACS_REF ACS_DIR
 
-.PHONY: plugin debs dist clean
+.PHONY: plugin debs dist test clean
+
+test:
+	bash test/test-multipath.sh
 
 plugin:
 	bash packaging/build-plugin.sh
