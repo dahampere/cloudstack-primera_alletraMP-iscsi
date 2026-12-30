@@ -32,7 +32,8 @@ python3 "$ROOT/packaging/insert-acs-module.py" "$ACS_DIR/plugins/pom.xml"
 
 (
     cd "$ACS_DIR"
-    mvn -pl plugins/storage/volume/alletra-mp -am package -DskipTests
+    # install so a later `mvn -pl ... test` can resolve ACS 4.22.2.0 from the local repo
+    mvn -pl plugins/storage/volume/alletra-mp -am install -DskipTests
 )
 
 mkdir -p "$ROOT/dist"
