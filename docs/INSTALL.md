@@ -12,21 +12,21 @@ Repo: https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi
 
 ## 0. Get the packages
 
-Download the prebuilt debs from `main`:
+Download the prebuilt debs from GitHub Release [v4.22.2.0-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0-1):
 
-- [cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb) (every KVM host)
-- [cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb) (optional management UI name)
+- [cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb) (every KVM host)
+- [cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb) (optional management UI name)
 
 ```bash
 curl -fL -o cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb \
-  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
+  https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
 curl -fL -o cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb \
-  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
+  https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
 ```
 
 Copy each deb onto the host that will install it. `apt-get install ./file.deb` needs the file present on that machine. Step-by-step deb install is also on the [README](../README.md).
 
-Take the packages from `dist/` on `main`. The KVM deb is `4.22.2.0-1` and the management deb is `4.22.2.0`. GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0) has the older KVM build. If a host already has an older iSCSI deb, install the current deb over it. CloudStack **4.22.1.1** packages remain on tag [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1).
+The KVM deb is `4.22.2.0-1` and the management deb is `4.22.2.0`. GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0) has the older KVM build. If a host already has an older iSCSI deb, install the current deb over it. CloudStack **4.22.1.1** packages remain on tag [v4.22.1.1-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.1.1-1).
 
 To rebuild on a workstation (not on a management node):
 
@@ -102,7 +102,7 @@ grep -c mp_stale_candidates /usr/share/cloudstack-common/scripts/storage/multipa
 # expect 1 from each
 ```
 
-The original v4.22.2.0 GitHub Release assets predate the `cleanStaleMaps.sh` overlay, so take the debs from `main`. To go back to the original `4.22.2.0` KVM build, run `sudo dpkg -r cloudstack-alletra-mp-kvm` before installing it. A direct downgrade leaves out `cleanStaleMaps.sh`.
+The original v4.22.2.0 GitHub Release assets predate the `cleanStaleMaps.sh` overlay, so take the debs from [v4.22.2.0-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0-1). To go back to the original `4.22.2.0` KVM build, run `sudo dpkg -r cloudstack-alletra-mp-kvm` before installing it. A direct downgrade leaves out `cleanStaleMaps.sh`.
 
 No `cloudstack-agent` restart. The package uses `dpkg-divert` so `cloudstack-common` upgrades do not silently restore the FC-only scripts. After a `cloudstack-common` upgrade, reinstall this package if the divert was lost.
 
