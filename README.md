@@ -12,19 +12,19 @@ Companion backup plugin: [cloudstack-primera_alletraMP-backup](https://github.co
 
 ## Download the debs
 
-Prebuilt packages on `main`. GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0) has an older KVM build:
+Prebuilt packages on GitHub Release [v4.22.2.0-1](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0-1). GitHub Release [v4.22.2.0](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/tag/v4.22.2.0) has an older KVM build:
 
 | File | Direct download |
 |---|---|
-| KVM overlay (required) | [cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb) |
-| AlletraMP management JAR (optional UI name) | [cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb) |
-| Sidecar JAR (git install only) | [cloud-plugin-storage-volume-alletra-mp-4.22.2.0.jar](https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloud-plugin-storage-volume-alletra-mp-4.22.2.0.jar) |
+| KVM overlay (required) | [cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb) |
+| AlletraMP management JAR (optional UI name) | [cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb) |
+| Sidecar JAR (git install only) | [cloud-plugin-storage-volume-alletra-mp-4.22.2.0.jar](https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloud-plugin-storage-volume-alletra-mp-4.22.2.0.jar) |
 
 ```bash
 curl -fL -o cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb \
-  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
+  https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-alletra-mp-kvm_4.22.2.0-1_all.deb
 curl -fL -o cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb \
-  https://raw.githubusercontent.com/dahampere/cloudstack-primera_alletraMP-iscsi/main/dist/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
+  https://github.com/dahampere/cloudstack-primera_alletraMP-iscsi/releases/download/v4.22.2.0-1/cloudstack-plugin-storage-volume-alletra-mp_4.22.2.0_all.deb
 ```
 
 Copy each deb onto the host that will install it. `apt-get install ./file.deb` needs the file on that machine.
